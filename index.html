@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170b1b">
+<title>Lirios de Cristal · Jardín Digital</title>
+<style>
+:root{color-scheme:dark;--pink:#ff9fc6;--cream:#ffe9f2;--muted:#c7a8bb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#49213f 0,#211126 43%,#100b18 100%);font-family:Georgia,'Times New Roman',serif;color:var(--cream);display:grid;place-items:center;padding:22px;overflow-x:hidden}
+main{width:min(100%,760px);text-align:center}.eyebrow{font:600 11px/1.5 system-ui;letter-spacing:.32em;text-transform:uppercase;color:#e8a9c8}
+h1{font-weight:400;font-size:clamp(30px,6vw,54px);letter-spacing:.04em;margin:9px 0 5px;text-shadow:0 0 22px #ff9fc655}
+.sub{color:var(--muted);font-size:15px;margin:0 0 20px}
+.frame{position:relative;border:1px solid #eeb6d34a;border-radius:24px;overflow:hidden;background:#090711;box-shadow:0 22px 80px #0009,0 0 50px #ed79b51c}
+canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;max-height:76vh;object-fit:contain}
+.caption{position:absolute;bottom:4.2%;left:0;width:100%;font-style:italic;font-size:clamp(13px,2.5vw,18px);color:#ffe3ef;text-shadow:0 2px 10px #160815}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:17px 0}
+button{border:1px solid #efb1d27a;border-radius:999px;padding:11px 17px;background:#5a2948;color:#ffeaf3;font:600 13px system-ui;cursor:pointer;transition:.2s}
+button:hover{background:#814063;transform:translateY(-2px)}button:focus-visible{outline:2px solid white;outline-offset:3px}
+.note{font:12px system-ui;color:#b99bad}.spark{position:fixed;pointer-events:none;color:#ffc6df;animation:float 8s linear infinite;opacity:.4}@keyframes float{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-10vh) rotate(240deg)}}
+</style></head>
+<body>
+<main><div class="eyebrow">✧ una pequeña obra digital ✧</div><h1>Lirios de Cristal</h1><p class="sub">Un ramo de luz, pétalos y destellos rosados</p>
+<div class="frame"><canvas id="art" width="720" height="1280" aria-label="Ilustración animada de un ramo de lirios rosados y cristal"></canvas><div class="caption">“Que la belleza florezca a su propio ritmo.”</div></div>
+<div class="controls"><button id="motion" type="button">Pausar animación</button><button id="save" type="button">Descargar imagen PNG</button><button id="shine" type="button">✨ Más destellos</button></div>
+<p class="note">Hecho con cariño en HTML, CSS y JavaScript · Funciona sin instalar nada</p></main>
+<script>
+(()=>{
+const c=document.querySelector('#art'),ctx=c.getContext('2d'),W=c.width,H=c.height;
+let running=true,extra=0,t=0,raf;
+const rand=(n)=>{let x=Math.sin(n*127.1+9.2)*43758.5453;return x-Math.floor(x)};
+function glow(x,y,r,color,a=1){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color.replace('ALPHA',a));g.addColorStop(1,color.replace('ALPHA','0'));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function petal(x,y,angle,len,w,phase){ctx.save();ctx.translate(x,y);ctx.rotate(angle);let sway=Math.sin(t*.8+phase)*.025;
+ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-w*.85,-len*.28,-w*.75,-len*.82,0,-len);ctx.bezierCurveTo(w*.75,-len*.82,w*.85,-len*.28,0,0);
+let g=ctx.createLinearGradient(-w/2,-len, w/2,0);g.addColorStop(0,'#fff0f7');g.addColorStop(.34,'#ffb4d0');g.addColorStop(.7,'#ec75a7');g.addColorStop(1,'#9d416f');ctx.fillStyle=g;ctx.fill();
+ctx.strokeStyle='#ffe8f2aa';ctx.lineWidth=2;ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,-len*.94);ctx.quadraticCurveTo(sway*w,-len*.45,0,0);ctx.strokeStyle='#fff4f8a8';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+function lily(x,y,s,rot,phase){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);
+glow(0,-30,125,'rgba(255,130,190,ALPHA)',.23);
+for(let i=0;i<6;i++)petal(0,0,i*Math.PI/3,118,43,phase+i);
+ctx.fillStyle='#f8c16b';for(let i=0;i<6;i++){let a=i*Math.PI/3;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(Math.cos(a)*66,-Math.sin(a)*66-9);ctx.lineWidth=3;ctx.strokeStyle='#d47a9b';ctx.stroke();ctx.beginPath();ctx.arc(Math.cos(a)*66,-Math.sin(a)*66-9,5,0,7);ctx.fill()}
+ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fillStyle='#f6bd68';ctx.fill();ctx.restore()}
+function line(points,color,width){ctx.beginPath();ctx.moveTo(...points[0]);for(let p of points.slice(1))ctx.lineTo(...p);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()}
+function leaf(x,y,angle,s){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(65,-80,125,-125);ctx.quadraticCurveTo(105,-35,0,0);ctx.fillStyle='#397c63';ctx.fill();ctx.strokeStyle='#9bd6a5';ctx.lineWidth=2;ctx.stroke();line([[0,0],[108,-109]],'#b1dca5',2);ctx.restore()}
+function draw(){let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#130d20');g.addColorStop(.5,'#251329');g.addColorStop(1,'#0a0b17');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+glow(360,500,330,'rgba(218,91,151,ALPHA)',.22);
+for(let i=0;i<115+extra*12;i++){let x=rand(i+4)*W,y=(rand(i+200)*H-t*(8+rand(i)*10)+H*2)%(H);let r=1+rand(i+800)*2.8;glow(x,y,r*5,'rgba(255,191,222,ALPHA)',.35);ctx.fillStyle='#ffe4f2';ctx.globalAlpha=.35+rand(i)*.5;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}ctx.globalAlpha=1;
+// tallos
+let stems=[[350,1060,285,410],[355,1060,430,390],[360,1060,360,300],[365,1060,205,510],[360,1060,510,540]];
+stems.forEach((p,i)=>{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.quadraticCurveTo(p[0]+(i-2)*25,760,p[2],p[3]);ctx.strokeStyle='#6cb17d';ctx.lineWidth=8;ctx.stroke()});
+leaf(355,850,-2.6,1);leaf(370,910,-.5,.9);leaf(350,760,2.8,.8);leaf(360,990,-2.2,.7);leaf(370,700,.5,.7);
+lily(285,410,.92,-.3,1);lily(430,390,.88,.3,3);lily(360,300,1.02,0,5);lily(205,510,.78,-.65,7);lily(510,540,.8,.65,9);
+// lazo y cristal geométrico
+ctx.save();ctx.translate(360,1000);ctx.rotate(-.08);ctx.strokeStyle='#f7c6dc';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-110,-80,-160,-5,-65,45);ctx.bezierCurveTo(-30,58,-5,25,0,0);ctx.bezierCurveTo(80,-95,160,-30,75,40);ctx.bezierCurveTo(40,58,10,25,0,0);ctx.stroke();ctx.restore();
+ctx.save();ctx.translate(360,590);ctx.strokeStyle='#e5d9ff88';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-170);ctx.lineTo(110,-30);ctx.lineTo(60,130);ctx.lineTo(-70,160);ctx.lineTo(-120,-20);ctx.closePath();ctx.stroke();ctx.restore();
+for(let i=0;i<9;i++){let x=80+rand(i+55)*560,y=150+rand(i+90)*900;let q=6+Math.sin(t+i)*3;ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.strokeStyle='#fff0f8';ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-q*2,0);ctx.lineTo(q*2,0);ctx.moveTo(0,-q*2);ctx.lineTo(0,q*2);ctx.stroke();ctx.restore()}ctx.globalAlpha=1;
+}
+function loop(){if(running){t+=.016;draw()}raf=requestAnimationFrame(loop)}draw();loop();
+document.querySelector('#motion').onclick=e=>{running=!running;e.target.textContent=running?'Pausar animación':'Reanudar animación'};
+document.querySelector('#shine').onclick=()=>{extra=Math.min(8,extra+2);draw()};
+document.querySelector('#save').onclick=()=>{draw();let a=document.createElement('a');a.download='lirios-de-cristal.png';a.href=c.toDataURL('image/png');a.click()};
+})();
+</script></body></html>
